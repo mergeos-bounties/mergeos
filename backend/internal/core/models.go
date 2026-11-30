@@ -215,6 +215,16 @@ type Task struct {
 	SubmittedAt        *time.Time `json:"submitted_at,omitempty"`
 }
 
+type BugBountyClaimRequest struct {
+	IssueNumber       int    `json:"issue_number"`
+	PullRequestURL    string `json:"pull_request_url"`
+	GitHubHandle      string `json:"github_handle"`
+	WalletReceiver    string `json:"wallet_receiver"`
+	BountyType        string `json:"bounty_type"`
+	RewardMRG         int64  `json:"reward_mrg"`
+	EvidenceValidated bool   `json:"evidence_validated"`
+}
+
 type LedgerEntry struct {
 	Sequence     int       `json:"sequence"`
 	Type         string    `json:"type"`
