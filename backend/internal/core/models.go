@@ -215,6 +215,16 @@ type Task struct {
 	SubmittedAt        *time.Time `json:"submitted_at,omitempty"`
 }
 
+type BugBountyClaimRequest struct {
+	IssueNumber       int    `json:"issue_number"`
+	PullRequestURL    string `json:"pull_request_url"`
+	GitHubHandle      string `json:"github_handle"`
+	WalletReceiver    string `json:"wallet_receiver"`
+	BountyType        string `json:"bounty_type"`
+	RewardMRG         int64  `json:"reward_mrg"`
+	EvidenceValidated bool   `json:"evidence_validated"`
+}
+
 type LedgerEntry struct {
 	Sequence     int       `json:"sequence"`
 	Type         string    `json:"type"`
@@ -228,6 +238,19 @@ type LedgerEntry struct {
 }
 
 type LedgerVerificationResponse struct {
+	ProtocolVersion string        `json:"protocol_version"`
+	Kind            string        `json:"kind"`
+	Verified        bool          `json:"verified"`
+	TotalEntries    int           `json:"total_entries"`
+	LastEntryHash   string        `json:"last_entry_hash,omitempty"`
+	Entries         []LedgerEntry `json:"entries,omitempty"`
+	CheckedAt       time.Time     `json:"checked_at"`
+}
+	Verified      bool   `json:"verified"`
+	TotalEntries  int    `json:"total_entries"`
+	LastEntryHash string `json:"last_entry_hash"`
+}
+}
 	Valid          bool       `json:"valid"`
 	EntryCount     int        `json:"entry_count"`
 	LastSequence   int        `json:"last_sequence"`
