@@ -238,6 +238,7 @@ type LedgerEntry struct {
 }
 
 type LedgerVerificationResponse struct {
+}
 	Valid          bool       `json:"valid"`
 	EntryCount     int        `json:"entry_count"`
 	LastSequence   int        `json:"last_sequence"`
