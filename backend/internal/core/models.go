@@ -238,6 +238,14 @@ type LedgerEntry struct {
 }
 
 type LedgerVerificationResponse struct {
+	ProtocolVersion string        `json:"protocol_version"`
+	Kind            string        `json:"kind"`
+	Verified        bool          `json:"verified"`
+	TotalEntries    int           `json:"total_entries"`
+	LastEntryHash   string        `json:"last_entry_hash,omitempty"`
+	Entries         []LedgerEntry `json:"entries,omitempty"`
+	CheckedAt       time.Time     `json:"checked_at"`
+}
 	Verified      bool   `json:"verified"`
 	TotalEntries  int    `json:"total_entries"`
 	LastEntryHash string `json:"last_entry_hash"`
