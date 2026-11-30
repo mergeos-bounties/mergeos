@@ -238,6 +238,10 @@ type LedgerEntry struct {
 }
 
 type LedgerVerificationResponse struct {
+	Verified      bool   `json:"verified"`
+	TotalEntries  int    `json:"total_entries"`
+	LastEntryHash string `json:"last_entry_hash"`
+}
 }
 	Valid          bool       `json:"valid"`
 	EntryCount     int        `json:"entry_count"`
