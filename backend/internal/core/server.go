@@ -187,7 +187,7 @@ func (s *Server) config(w http.ResponseWriter, _ *http.Request) {
 		StripeReady:       s.cfg.StripeReady(),
 		CardReady:         s.cfg.DevPaymentEnabled && !production,
 		StripePublicKey:   s.cfg.StripePublishableKey,
-		CardPublicKey:     s.cfg.StripePublishableKey,
+		CardPublicKey:     s.cfg.CardPublishableKey,
 		PaymentRails:      paymentRails(s.cfg),
 		GitHubReady:       s.cfg.GitHubReady(),
 		SMTPReady:         s.cfg.SMTPReady(),
