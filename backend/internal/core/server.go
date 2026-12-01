@@ -1,6 +1,7 @@
 package core
 
 import (
+	"bytes"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
@@ -224,6 +225,37 @@ func (s *Server) importRepoIssues(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
+// geminiReviewWebhook handles GitHub PR review webhook from Gemini integration.
+func (s *Server) geminiReviewWebhook(w http.ResponseWriter, r *http.Request) {
+	// Read raw body for signature verification
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
+		return
+	}
+	// Verify HMAC signature
+	h := hmac.New(sha256.New, []byte(s.cfg.GeminiWebhookSecret))
+	h.Write(body)
+	sig := hex.EncodeToString(h.Sum(nil))
+	if r.Header.Get("X-Gemini-Signature") != sig {
+		http.Error(w, "invalid signature", http.StatusForbidden)
+		return
+	}
+	// Parse payload
+	var payload struct {
+		PRNumber int    `json:"pr_number"`
+		Repo     string `json:"repo"`
+		Commit   string `json:"commit"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&payload); err != nil {
+		http.Error(w, "invalid payload", http.StatusBadRequest)
+		return
+	}
+	// Trigger review asynchronously
+	s.geminiReviewer.QueueReview(context.Background(), payload.Repo, payload.PRNumber, payload.Commit)
+	writeJSON(w, http.StatusOK, struct{}{})
+}
+
 func (s *Server) marketplace(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.store.Marketplace())
 }
@@ -235,9 +267,10 @@ func (s *Server) publicLedger(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) publicLedgerVerify(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.store.VerifyLedger())
 }
-}
 
 func (s *Server) publicLedgerProof(w http.ResponseWriter, _ *http.Request) {
+	// TODO: implement proper proof generation
+	writeJSON(w, http.StatusOK, struct{}{})
 	writeJSON(w, http.StatusOK, s.store.PublicLedgerProof())
 }
 
