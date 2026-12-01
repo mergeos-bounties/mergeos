@@ -235,6 +235,7 @@ func (s *Server) publicLedger(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) publicLedgerVerify(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.store.VerifyLedger())
 }
+}
 
 func (s *Server) publicLedgerProof(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.store.PublicLedgerProof())
