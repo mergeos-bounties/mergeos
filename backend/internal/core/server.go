@@ -241,6 +241,23 @@ func (s *Server) geminiReviewWebhook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid signature", http.StatusForbidden)
 		return
 	}
+	// Process payload
+	var payload struct {
+		PRNumber int    `json:"pr_number"`
+		Repo     string `json:"repo"`
+		Commit   string `json:"commit"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&payload); err != nil {
+		http.Error(w, "invalid payload", http.StatusBadRequest)
+		return
+	}
+	// Trigger review
+	s.geminiReviewer.QueueReview(context.Background(), payload.Repo, payload.PRNumber, payload.Commit)
+	writeJSON(w, http.StatusOK, struct{}{})
+}
+		http.Error(w, "invalid signature", http.StatusForbidden)
+		return
+	}
 	// Parse payload
 	var payload struct {
 		PRNumber int    `json:"pr_number"`
