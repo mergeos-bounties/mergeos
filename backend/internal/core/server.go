@@ -232,8 +232,12 @@ func (s *Server) geminiReviewWebhook(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "failed to read body", http.StatusBadRequest)
 		return
+	// Handle GitHub PR review webhook
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
+		return
 	}
-	// Verify HMAC signature
 	h := hmac.New(sha256.New, []byte(s.cfg.GeminiWebhookSecret))
 	h.Write(body)
 	sig := hex.EncodeToString(h.Sum(nil))
@@ -247,7 +251,7 @@ func (s *Server) geminiReviewWebhook(w http.ResponseWriter, r *http.Request) {
 		Repo     string `json:"repo"`
 		Commit   string `json:"commit"`
 	}
-	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&payload); err != nil {
+	if err := json.Unmarshal(body, &payload); err != nil {
 		http.Error(w, "invalid payload", http.StatusBadRequest)
 		return
 	}
