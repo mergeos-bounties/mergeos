@@ -236,6 +236,10 @@ func (s *Server) geminiReviewWebhook(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		http.Error(w, "failed to read body", http.StatusBadRequest)
+	// Handle GitHub PR review webhook
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
 		return
 	}
 	h := hmac.New(sha256.New, []byte(s.cfg.GeminiWebhookSecret))
