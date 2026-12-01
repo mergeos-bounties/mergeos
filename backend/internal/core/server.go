@@ -1,6 +1,7 @@
 package core
 
 import (
+	"bytes"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
@@ -187,7 +188,7 @@ func (s *Server) config(w http.ResponseWriter, _ *http.Request) {
 		StripeReady:       s.cfg.StripeReady(),
 		CardReady:         s.cfg.DevPaymentEnabled && !production,
 		StripePublicKey:   s.cfg.StripePublishableKey,
-		CardPublicKey:     s.cfg.StripePublishableKey,
+		CardPublicKey:     s.cfg.CardPublishableKey,
 		PaymentRails:      paymentRails(s.cfg),
 		GitHubReady:       s.cfg.GitHubReady(),
 		SMTPReady:         s.cfg.SMTPReady(),
@@ -224,6 +225,62 @@ func (s *Server) importRepoIssues(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
+// geminiReviewWebhook handles GitHub PR review webhook from Gemini integration.
+func (s *Server) geminiReviewWebhook(w http.ResponseWriter, r *http.Request) {
+	// Read raw body for signature verification
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
+		return
+	// Handle GitHub PR review webhook
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
+	// Handle GitHub PR review webhook
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "failed to read body", http.StatusBadRequest)
+		return
+	}
+	h := hmac.New(sha256.New, []byte(s.cfg.GeminiWebhookSecret))
+	h.Write(body)
+	sig := hex.EncodeToString(h.Sum(nil))
+	if r.Header.Get("X-Gemini-Signature") != sig {
+		http.Error(w, "invalid signature", http.StatusForbidden)
+		return
+	}
+	// Process payload
+	var payload struct {
+		PRNumber int    `json:"pr_number"`
+		Repo     string `json:"repo"`
+		Commit   string `json:"commit"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		http.Error(w, "invalid payload", http.StatusBadRequest)
+		return
+	}
+	// Trigger review
+	s.geminiReviewer.QueueReview(context.Background(), payload.Repo, payload.PRNumber, payload.Commit)
+	writeJSON(w, http.StatusOK, struct{}{})
+}
+		http.Error(w, "invalid signature", http.StatusForbidden)
+		return
+	}
+	// Parse payload
+	var payload struct {
+		PRNumber int    `json:"pr_number"`
+		Repo     string `json:"repo"`
+		Commit   string `json:"commit"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&payload); err != nil {
+		http.Error(w, "invalid payload", http.StatusBadRequest)
+		return
+	}
+	// Trigger review asynchronously
+	s.geminiReviewer.QueueReview(context.Background(), payload.Repo, payload.PRNumber, payload.Commit)
+	writeJSON(w, http.StatusOK, struct{}{})
+}
+
 func (s *Server) marketplace(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.store.Marketplace())
 }
@@ -237,6 +294,8 @@ func (s *Server) publicLedgerVerify(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) publicLedgerProof(w http.ResponseWriter, _ *http.Request) {
+	// TODO: implement proper proof generation
+	writeJSON(w, http.StatusOK, struct{}{})
 	writeJSON(w, http.StatusOK, s.store.PublicLedgerProof())
 }
 
